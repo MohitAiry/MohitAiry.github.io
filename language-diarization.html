@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Language diarization research | Mohit Singh Airy</title>
+<meta name="description" content="How one linear layer on frozen Whisper features finds the moment a conversation changes language, and what limits it.">
+<link rel="canonical" href="https://mohitairy.github.io/language-diarization.html">
+<meta name="theme-color" content="#2a4d8c">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://mohitairy.github.io/language-diarization.html">
+<meta property="og:title" content="Finding the moment a conversation changes language">
+<meta property="og:description" content="One linear layer on frozen Whisper features, and what limits it.">
+<meta property="og:image" content="https://mohitairy.github.io/images/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="images/touch-icon.png">
+<link rel="preload" href="fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header>
+  <nav class="nav bar" aria-label="Site">
+    <a href="./">Mohit Singh Airy</a>
+    <a href="./#projects">Projects</a>
+    <a href="indian-voice-system.html">Voice system</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<main id="main">
+
+<section class="lead">
+  <h1>Finding the moment a conversation changes language</h1>
+  <p>Many people in India move between languages inside one sentence. Language diarization marks which language is spoken when, from the audio alone, so that transcription and voice systems can keep up. It is the subject of my MTech research at IIT Mandi.</p>
+  <ul class="links">
+    <li><a class="main" href="https://github.com/MohitAiry/Whisper-Linear-LD">Code on GitHub</a></li>
+  </ul>
+</section>
+
+<figure class="still">
+  <div class="view" tabindex="0" role="group" aria-label="Ten seconds of speech, the model’s probabilities and its answer">
+    <div class="lap" style="--len:10.25">
+<!-- ridge:start -->
+<svg class="range" viewBox="0 0 1025 160" preserveAspectRatio="none" aria-hidden="true">
+<path class="en" d="M0 160L0 146L8 150L13 144L32 63L44 91L55 57L59 55L72 98L79 107L79 106L79 160ZM157 160L157 111L173 58L197 94L212 56L226 96L247 44L257 58L268 53L280 98L287 109L289 102L289 160ZM542 160L542 114L548 116L558 107L575 39L581 42L596 97L610 44L617 33L641 109L647 115L653 115L653 160ZM766 160L766 121L770 121L777 111L796 31L815 92L834 43L849 23L856 35L868 90L876 98L876 160Z"/><path class="en face" d="M32 63L44 91L42 122L38 160L33 160L32 137L35 116L31 90ZM57 56L59 55L72 98L79 107L75 131L68 160L60 160L57 135L62 112L56 85ZM175 61L197 94L193 124L186 160L178 160L175 136L180 114L174 89ZM211 59L212 56L226 96L224 125L218 160L213 160L211 136L215 113L210 87ZM247 44L257 58L268 53L280 98L287 109L281 132L267 160L252 160L248 132L257 107L245 76ZM577 40L581 42L596 97L593 126L586 160L579 160L577 131L582 105L576 73ZM616 35L617 33L641 109L647 115L657 116L650 136L636 160L621 160L617 130L626 102L614 70ZM797 35L814 88L811 121L806 160L799 160L797 130L801 102L796 70ZM849 23L856 35L868 90L883 106L884 105L878 130L866 160L853 160L850 127L857 97L847 61Z"/>
+<path class="hi" d="M79 160L79 106L100 52L107 57L123 98L138 65L157 113L157 111L157 160ZM289 160L289 102L305 50L322 92L335 51L348 76L360 58L375 117L383 80L383 160ZM383 160L383 80L391 44L406 45L419 83L434 45L459 58L485 36L500 65L511 61L515 64L532 112L542 114L542 160ZM653 160L653 115L659 116L670 96L686 16L700 8L716 36L731 50L745 105L757 122L766 121L766 160ZM876 160L876 98L883 106L889 98L905 38L913 36L920 40L936 80L948 46L967 32L986 96L1000 55L1005 53L1024 124L1025 124L1025 160Z"/><path class="hi face" d="M101 53L107 57L123 98L124 96L120 125L112 160L104 160L101 134L107 111L100 83ZM138 65L157 113L154 134L148 160L140 160L138 137L143 116L137 91ZM306 53L322 92L319 122L314 160L308 160L306 134L310 111L305 83ZM336 53L348 76L349 74L347 113L342 160L338 160L336 134L339 111L335 83ZM359 60L360 58L375 117L372 136L367 160L361 160L359 136L363 114L358 88ZM404 45L406 45L418 80L416 116L411 160L406 160L404 132L407 107L403 77ZM435 45L459 58L455 104L447 160L438 160L435 132L441 107L434 77ZM484 36L485 36L500 65L511 61L515 64L532 112L548 116L538 136L516 160L492 160L485 130L499 103L481 71ZM700 8L716 36L731 50L745 105L757 122L761 122L751 139L730 160L707 160L701 124L715 90L697 51ZM912 36L913 36L920 40L936 80L932 116L924 160L915 160L912 130L918 103L911 71ZM967 32L986 96L987 93L984 123L977 160L969 160L967 129L972 101L966 67ZM1003 54L1005 53L1024 124L1021 140L1014 160L1006 160L1003 135L1008 111L1002 84Z"/>
+<path class="snow" d="M90 79L100 52L107 57L116 79L110 70L106 85L101 71L96 84L93 74ZM236 72L247 44L257 58L268 53L273 72L266 63L259 78L252 64L245 77L240 66ZM296 80L305 50L317 80L313 72L309 85L305 71L301 84L299 74ZM326 79L335 51L348 76L349 74L344 72L340 84L336 70L332 83L329 73ZM384 74L391 44L406 45L416 73L409 64L404 79L398 65L393 78L388 67ZM422 74L434 45L459 58L452 64L445 79L439 65L432 78L427 67ZM459 58L485 36L500 65L511 61L515 64L516 67L505 66L494 72L485 58L474 71L466 60ZM567 71L575 39L581 42L588 70L584 60L580 75L577 61L573 74L570 63ZM604 67L610 44L617 33L627 65L622 56L618 71L614 57L610 70L607 59ZM680 46L686 16L700 8L716 36L726 45L716 39L708 50L700 36L692 49L685 38ZM788 65L796 31L807 66L803 57L800 71L797 57L793 70L790 59ZM828 57L834 43L849 23L856 35L861 58L854 47L849 62L843 48L837 61L832 50ZM898 66L905 38L913 36L920 40L930 66L924 57L918 72L912 58L906 71L901 60ZM942 63L948 46L967 32L976 64L970 53L963 68L958 54L951 67L946 56Z"/></svg>
+<p class="said"><span class="en" lang="en" style="--s:0.19">He thinks</span> <span class="hi" lang="hi" style="--s:0.79">हम सब</span> <span class="en" lang="en" style="--s:1.57">are just robots</span> <span class="hi" lang="hi" style="--s:2.89">चलते हैं</span> <span class="hi" lang="hi" style="--s:3.83">इंजेक्शन लगाना है</span> <span class="en" lang="en" style="--s:5.42">no fear</span> <span class="hi" lang="hi" style="--s:6.53">डरो मत</span> <span class="en" lang="en" style="--s:7.66">just relax</span> <span class="hi" lang="hi" style="--s:8.76">आराम से लेट जाओ</span></p>
+<p class="row">What the layer hears, 25 times a second <span>Hindi rises from below, English comes down from above, and the gap is doubt</span></p>
+<svg class="belief" viewBox="0 0 1025 100" preserveAspectRatio="none" aria-hidden="true"><path class="en" d="M0 0L0 0.4L6 0.5L10 0.2L14 0.2L18 0.3L22 22.2L26 30.5L30 88.4L34 78.0L38 80.1L42 89.6L46 91.0L50 70.0L54 83.0L58 83.3L62 91.1L66 91.0L70 93.9L74 94.9L78 81.7L82 56.3L86 89.3L90 41.2L94 40.4L98 90.8L102 91.8L106 79.4L110 66.1L114 25.0L118 38.4L122 84.9L126 41.5L130 9.4L134 8.0L138 47.2L142 47.3L146 49.4L150 46.2L154 40.1L158 39.4L162 24.7L166 45.0L170 59.0L174 73.9L178 83.8L182 27.1L186 33.5L190 23.0L194 11.9L198 33.0L202 89.3L206 73.2L210 91.7L214 91.5L218 84.2L222 77.7L226 38.3L230 75.0L234 62.3L238 33.6L242 72.5L246 42.1L250 56.4L254 64.9L258 64.5L262 64.1L266 72.0L270 73.7L274 14.5L278 27.4L282 4.1L286 3.8L290 1.8L294 8.6L298 1.9L302 1.0L306 1.0L310 4.3L314 0.5L318 0.6L322 0.6L326 2.1L330 0.9L334 1.6L338 0.1L342 0.1L346 0.6L350 0.2L354 0.1L358 0.1L362 0.2L366 0.1L370 0.1L374 3.0L378 0.8L382 0.9L386 15.0L390 59.6L394 81.7L398 59.2L402 51.4L406 44.1L410 61.5L414 73.3L418 67.9L422 53.1L426 39.1L430 34.7L434 11.1L438 5.0L442 1.0L446 2.8L450 0.3L454 0.7L458 1.1L462 0.9L466 2.2L470 0.4L474 0.7L478 0.1L482 0.2L486 0.0L490 0.0L494 0.0L498 0.5L502 0.4L506 0.3L510 0.3L514 0.3L518 0.1L522 0.8L526 1.6L530 13.7L534 20.5L538 15.5L542 42.3L546 27.7L550 16.1L554 65.1L558 51.8L562 19.0L566 27.5L570 64.9L574 79.4L578 89.9L582 88.4L586 66.4L590 81.2L594 66.3L598 84.0L602 78.5L606 84.0L610 90.0L614 90.8L618 96.3L622 80.5L626 31.4L630 73.6L634 37.3L638 28.1L642 32.8L646 21.5L650 88.7L654 45.7L658 27.1L662 26.1L666 42.4L670 11.5L674 17.4L678 10.5L682 6.3L686 4.4L690 8.3L694 9.3L698 5.0L702 6.5L706 2.5L710 14.8L714 18.3L718 21.2L722 19.1L726 5.9L730 23.2L734 20.4L738 16.3L742 9.0L746 50.3L750 34.9L754 5.6L758 28.6L762 7.3L766 38.2L770 27.7L774 41.1L778 39.1L782 10.8L786 18.1L790 93.1L794 82.3L798 93.8L802 87.4L806 70.1L810 72.0L814 60.5L818 66.7L822 47.8L826 62.2L830 92.4L834 87.5L838 87.0L842 83.4L846 78.0L850 83.1L854 86.3L858 82.2L862 59.3L866 66.3L870 47.6L874 75.2L878 74.8L882 70.9L886 9.6L890 31.0L894 24.9L898 2.4L902 8.7L906 6.7L910 17.1L914 5.1L918 3.2L922 5.0L926 4.8L930 2.2L934 3.1L938 2.2L942 1.1L946 9.2L950 0.6L954 7.4L958 28.2L962 30.0L966 3.8L970 8.4L974 4.2L978 2.6L982 11.0L986 6.8L990 0.6L994 1.5L998 1.8L1002 2.5L1006 0.9L1010 0.8L1014 3.6L1018 3.1L1025 0.1L1025 0Z"/><path class="hi" d="M0 100L0 89.0L6 98.6L10 99.9L14 99.9L18 99.7L22 98.2L26 40.5L30 94.4L34 87.4L38 85.5L42 96.4L46 98.5L50 92.8L54 88.2L58 90.1L62 94.2L66 92.4L70 95.9L74 97.5L78 91.2L82 80.6L86 98.5L90 66.0L94 55.8L98 96.2L102 97.6L106 89.4L110 75.8L114 38.8L118 71.3L122 95.2L126 77.4L130 13.4L134 11.5L138 64.3L142 56.0L146 61.9L150 50.9L154 50.6L158 66.8L162 90.5L166 79.5L170 71.8L174 81.3L178 95.7L182 56.1L186 64.8L190 77.4L194 80.9L198 75.5L202 99.1L206 87.0L210 98.7L214 98.3L218 87.4L222 85.4L226 45.9L230 90.2L234 79.4L238 85.8L242 94.5L246 80.4L250 92.9L254 90.1L258 92.9L262 92.4L266 86.3L270 87.1L274 30.4L278 41.9L282 34.2L286 69.3L290 53.4L294 79.0L298 31.9L302 39.2L306 73.9L310 47.0L314 25.7L318 20.9L322 15.5L326 7.2L330 2.6L334 8.0L338 4.4L342 2.0L346 8.7L350 5.8L354 1.7L358 1.8L362 7.1L366 4.1L370 92.5L374 95.5L378 98.4L382 97.5L386 25.9L390 66.0L394 85.6L398 76.2L402 84.5L406 68.3L410 77.1L414 79.5L418 72.4L422 68.0L426 47.8L430 43.7L434 12.7L438 6.8L442 4.5L446 10.0L450 1.9L454 4.4L458 5.9L462 6.1L466 6.0L470 7.8L474 6.6L478 6.7L482 12.4L486 2.6L490 1.6L494 0.9L498 6.5L502 2.2L506 2.2L510 3.3L514 4.3L518 1.3L522 3.7L526 19.4L530 41.7L534 42.3L538 37.0L542 99.3L546 98.4L550 62.6L554 90.3L558 75.3L562 47.0L566 42.9L570 74.8L574 84.3L578 93.6L582 92.9L586 75.9L590 92.2L594 90.4L598 95.2L602 95.4L606 95.7L610 95.2L614 93.2L618 97.5L622 83.6L626 34.0L630 78.3L634 44.6L638 47.9L642 55.5L646 51.2L650 92.8L654 99.9L658 96.0L662 83.1L666 91.9L670 55.9L674 62.7L678 64.8L682 58.7L686 35.6L690 77.3L694 77.1L698 67.2L702 63.3L706 31.2L710 48.2L714 85.7L718 88.6L722 40.5L726 16.0L730 31.6L734 31.6L738 29.8L742 20.4L746 64.3L750 60.9L754 81.0L758 87.9L762 95.2L766 99.2L770 72.8L774 96.7L778 86.0L782 49.1L786 49.7L790 99.3L794 90.9L798 99.1L802 92.7L806 74.1L810 80.7L814 71.5L818 74.9L822 69.0L826 77.2L830 96.1L834 90.3L838 90.6L842 90.4L846 93.2L850 92.5L854 92.6L858 89.4L862 63.2L866 78.9L870 70.2L874 80.1L878 81.1L882 79.3L886 58.8L890 88.6L894 68.9L898 7.5L902 29.6L906 62.4L910 84.0L914 58.4L918 75.9L922 39.2L926 44.0L930 11.0L934 23.1L938 11.4L942 6.4L946 33.7L950 7.4L954 28.9L958 46.4L962 42.4L966 8.9L970 21.8L974 21.0L978 11.3L982 23.1L986 14.8L990 5.6L994 10.8L998 17.3L1002 26.3L1006 18.9L1010 7.3L1014 22.1L1018 24.9L1025 82.5L1025 100Z"/></svg>
+<p class="row">What the model decides</p>
+<p class="heard" aria-hidden="true"><span class="en" style="--s:0.22;--d:2.48">English</span><span class="hi" style="--s:2.70;--d:0.96">Hindi</span><span class="en" style="--s:3.82;--d:0.40">Eng</span><span class="hi" style="--s:4.22;--d:1.16">Hindi</span><span class="en" style="--s:5.38;--d:1.28">English</span><span class="hi" style="--s:6.66;--d:0.88">Hindi</span><span class="en" style="--s:7.54;--d:1.28">English</span><span class="hi" style="--s:8.82;--d:1.36">Hindi</span></p>
+<!-- ridge:end -->
+    </div>
+  </div>
+  <figcaption>
+    <p>Ten seconds of a synthetic test recording, with my model’s real output. Look at <b class="hi" lang="hi">हम सब</b> (“all of us”) near the start. The layer does hear the Hindi, and for a moment it is 88% sure.</p>
+    <p>It still ends up labelled English. Each change of language costs 4 units of evidence here, so a detour into Hindi and back costs 8, and this one earns 4.6. A lower price would catch it, but the output would flicker and the total error would rise.</p>
+  </figcaption>
+</figure>
+
+<section class="band" aria-labelledby="how">
+  <h2 id="how">How it works</h2>
+  <ol class="flow gap">
+    <li><h3>Whisper, frozen</h3><p>The first 28 of 32 blocks of Whisper-large-v3 turn sound into features. Nothing in them is retrained.</p></li>
+    <li class="trained"><h3>One linear layer</h3><p>Scores ten languages and silence, 25 times a second. Its 16.7 thousand parameters are all I train.</p></li>
+    <li><h3>Average of five</h3><p>Five copies, trained from different random starts, share the decision.</p></li>
+    <li><h3>A price per switch</h3><p>Languages that win under a tenth of the speech are dropped, and every change has to earn its place.</p></li>
+    <li><h3>Labels</h3><p>A standard RTTM file gives the start, length and language of every stretch.</p></li>
+  </ol>
+</section>
+
+<section class="band scree" aria-labelledby="results">
+  <div class="split start">
+    <div class="stack">
+      <h2 id="results">Small beats large</h2>
+      <p>I tested on two sets of real conversations. The first is families talking in English, Kannada and Malayalam. DISPLACE comes from a research challenge. I only score on it and never use it to make a choice.</p>
+      <p>On the same recordings, the linear layer beats Whisper’s own detector by 11.3 points on the family set (95% interval 6.3 to 17.2) and by 8.2 points on DISPLACE (6.1 to 10.8). Both sets are small, so the absolute scores are less certain than those gaps.</p>
+      <figure class="chart gap">
+        <figcaption>What is left of the 26.8% on DISPLACE</figcaption>
+        <div class="whole" aria-hidden="true"><i style="--v:14.2;--c:#2a4d8c"></i><i style="--v:6.3;--c:#6d8fc9"></i><i style="--v:6.3;--c:#8b93a3"></i></div>
+        <ul class="parts-key">
+          <li><i style="--c:#2a4d8c"></i><b>14.2</b><span>wrong language, mostly at short switches</span></li>
+          <li><i style="--c:#6d8fc9"></i><b>6.3</b><span>missed speech, mostly where two people talk at once</span></li>
+          <li><i style="--c:#8b93a3"></i><b>6.3</b><span>silence labelled as speech</span></li>
+        </ul>
+      </figure>
+    </div>
+    <div class="scroll" tabindex="0" role="group" aria-label="Results table">
+      <table>
+        <caption>Diarization error, % <span>Strict scoring: no tolerance at boundaries, overlapping speech counted. Lower is better.</span></caption>
+        <thead><tr><th scope="col">System</th><th scope="col">Families, 19 recordings</th><th scope="col">DISPLACE, 35 recordings</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">One label for the whole recording</th><td>43.4</td><td>38.1</td></tr>
+          <tr><th scope="row">Whisper’s own language detector</th><td>21.8</td><td>35.4</td></tr>
+          <tr><th scope="row">Recurrent network, 2.97M parameters</th><td>12.0</td><td>30.8</td></tr>
+          <tr><th scope="row">Linear layer, 16.7k parameters</th><td>10.5</td><td>27.2</td></tr>
+          <tr class="ours"><th scope="row">Five linear layers, averaged</th><td>10.2</td><td>26.8</td></tr>
+        </tbody>
+      </table>
+      <p class="note" style="margin-top:14px">95% intervals for the last row: 6.7 to 14.1 and 24.1 to 30.2. With the lenient scoring many papers use (0.25 s tolerance, no overlap), it scores 6.9 and 14.4.</p>
+      <p class="note" style="margin-top:10px">The first row is told where the speech is. The recurrent network and the single layer are means over five training runs. A switch costs 32 units here and 4 in the example above, because these recordings are labelled by turn and that one by word.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="learned">
+  <h2 id="learned">What I learned</h2>
+  <div class="finds two gap">
+    <div><h3>More context made it worse</h3><p>The recurrent network can connect one moment to the next, so it should have an advantage. But my training audio was mostly spliced from single-language clips, and the network could learn the joins, which real speech doesn’t have. A layer that scores each moment on its own has far less room to do that.</p></div>
+    <div><h3>Pauses fool robust PCA</h3><p>I also tried to find switches as sparse outliers, with a solver written from scratch. It placed about six in ten single switches within 1.5 seconds, then failed on five-minute recordings, where a pause or a noise stands out as much as a real switch. <a href="https://github.com/MohitAiry/RPCA_LD">Code and write-up</a></p></div>
+  </div>
+  <p class="note gap">The results here are from the code I have released; the ten-second example at the top uses a newer version of the same layer. My current research will be added once it is published.</p>
+</section>
+
+<section class="band next">
+  <p class="meta">Next project</p>
+  <a href="indian-voice-system.html">A voice system for Hindi, Tamil, English and Bhojpuri</a>
+</section>
+
+</main>
+
+<footer class="band foot" id="contact">
+  <h2>Get in touch</h2>
+  <a class="mail" href="mailto:mohitairy1447@gmail.com">mohitairy1447@gmail.com</a>
+  <ul class="links">
+    <li><a href="https://github.com/MohitAiry">GitHub</a></li>
+    <li><a href="https://www.linkedin.com/in/mohit-airy-818063252/">LinkedIn</a></li>
+  </ul>
+</footer>
+</body>
+</html>

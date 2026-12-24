@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A voice system for Hindi, Tamil, English and Bhojpuri | Mohit Singh Airy</title>
+<meta name="description" content="A four-part voice system built for Inter IIT Tech Meet 15.0: Bhojpuri training data, a four-language cloned voice, a reader that gets amounts and dates right, and an automatic judge.">
+<link rel="canonical" href="https://mohitairy.github.io/indian-voice-system.html">
+<meta name="theme-color" content="#2a4d8c">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://mohitairy.github.io/indian-voice-system.html">
+<meta property="og:title" content="A voice system for Hindi, Tamil, English and Bhojpuri">
+<meta property="og:description" content="Data, voice, reading and an automatic judge, built by a team of eight for Inter IIT Tech Meet 15.0.">
+<meta property="og:image" content="https://mohitairy.github.io/images/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="images/touch-icon.png">
+<link rel="preload" href="fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header>
+  <nav class="nav bar" aria-label="Site">
+    <a href="./">Mohit Singh Airy</a>
+    <a href="./#projects">Projects</a>
+    <a href="language-diarization.html">Diarization</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<main id="main">
+
+<section class="lead">
+  <h1>A voice system for Hindi, Tamil, English and Bhojpuri</h1>
+  <p>A voice agent for India has to speak languages with almost no recorded speech, read replies that mix languages, and never get an amount or a date wrong. For Inter IIT Tech Meet 15.0, our team of eight built the whole chain for the Rime problem statement: the data, the voice, the reading and a judge that scores the result.</p>
+  <p><b>I was the team lead.</b> I set the direction for every part, implemented data, voice and reading, and led the work on the judge.</p>
+</section>
+
+<section class="band night" aria-labelledby="reading">
+  <div class="stack">
+    <h2 id="reading">Reading: the same characters, two meanings</h2>
+    <p>A voice can only say what the text tells it to. This part turns written replies into words that can be spoken, and it was our main contribution.</p>
+  </div>
+
+  <div class="pairs gap">
+    <div class="reading">
+      <p>Cab <mark>4:12</mark> <span class="hi">pe</span> gate <span class="hi">pe aa gayi thi</span></p>
+      <p>Cab <span class="hi" lang="hi"><mark>चार बजकर बारह मिनट</mark> पे</span> gate <span class="hi" lang="hi">पे आ गई थी</span></p>
+      <p class="gloss">The cab came at twelve minutes past four.</p>
+    </div>
+    <div class="reading">
+      <p><span class="hi">Ye naya Arijit wala gaana sirf</span> <mark>4:12</mark> <span class="hi">ka hai</span></p>
+      <p><span class="hi" lang="hi">ये नया अरिजीत वाला गाना सिर्फ <mark>चार मिनट बारह सेकंड</mark> का है</span></p>
+      <p class="gloss">The new song is only four minutes and twelve seconds long.</p>
+    </div>
+    <div class="reading">
+      <p>Exam form <span class="hi">ki</span> last date <mark>1/2</mark> <span class="hi">hai</span></p>
+      <p>Exam form <span class="hi" lang="hi">की</span> last date <span class="hi" lang="hi"><mark>एक फ़रवरी</mark> है</span></p>
+      <p class="gloss">The deadline is the first of February.</p>
+    </div>
+    <div class="reading">
+      <p><mark>1/2</mark> <span class="hi">goli raat ko</span></p>
+      <p><span class="hi" lang="hi"><mark>एक बटा दो</mark> गोली रात को</span></p>
+      <p class="gloss">Half a tablet at night.</p>
+    </div>
+  </div>
+
+  <div class="reading gap">
+    <p><small>Tamil–English, as written</small><span class="ta" lang="ta">உங்கள்</span> refund <mark>₹75,000</mark>. Complaint <mark>TKT550018</mark> <span class="ta" lang="ta">பதிவு செய்யப்பட்டுள்ளது;</span> <mark>14/08/2027</mark> <span class="ta" lang="ta">அன்று</span> <mark>7:05 AM</mark> <span class="ta" lang="ta">மீண்டும் தொடர்பு கொள்ளுங்கள்.</span></p>
+    <p><small>As our system reads it</small><span class="ta" lang="ta">உங்கள்</span> refund <span class="ta" lang="ta"><mark>எழுபத்தி ஐந்தாயிரம் ரூபாய்</mark></span>. Complaint <span class="ta" lang="ta"><mark>T K T ஐந்து ஐந்து பூஜ்ஜியம் பூஜ்ஜியம் ஒன்று எட்டு</mark> பதிவு செய்யப்பட்டுள்ளது; <mark>பதினான்கு ஆகஸ்ட் இரண்டாயிரத்து இருபத்தி ஏழு</mark> அன்று <mark>ஏழு மணி ஐந்து நிமிடம் a m</mark> மீண்டும் தொடர்பு கொள்ளுங்கள்.</span></p>
+    <p class="gloss">Your refund is ₹75,000. Your complaint is registered; please contact us again at the given date and time.</p>
+  </div>
+  <p class="note" style="margin-top:22px">Excerpts from our own test sentences, with the final system’s real output.</p>
+
+  <div class="stack gap">
+    <h3>We stopped generating text</h3>
+    <p>Our first version let a language model rewrite each sentence. It matched 98% of the validation sentences but only 46% of a hard test, and adding a checker made it worse, at 34%. A checker can reject a wrong reading, but it cannot supply the right one. So the final system never writes freely. Small models decide what each fact is, and every reading comes from a fixed set of candidates.</p>
+  </div>
+  <ol class="flow four" style="margin-top:36px">
+    <li class="trained"><h3>Tag</h3><p>A trained tagger marks each fact and gives it one of 27 types, judging by the words around it.</p></li>
+    <li><h3>Propose</h3><p>Grammars and rules write out the possible readings.</p></li>
+    <li class="trained"><h3>Select</h3><p>A trained selector picks the reading that fits the sentence.</p></li>
+    <li><h3>Check</h3><p>Rules compare the reading with the digits and units that were written.</p></li>
+  </ol>
+
+  <div class="split start gap">
+    <figure class="chart">
+      <figcaption>Facts read correctly <span>Amounts, dates, times and IDs in 50 human-written replies per language. Higher is better.</span></figcaption>
+      <ul class="bars">
+        <li style="--v:61.7"><span>Hindi–English, prompted 24-billion-parameter model</span><i></i><b>61.7%</b></li>
+        <li style="--v:89.3" class="ours"><span>Hindi–English, ours</span><i></i><b>89.3%</b></li>
+        <li style="--v:24.1"><span>Tamil–English, prompted 24-billion-parameter model</span><i></i><b>24.1%</b></li>
+        <li style="--v:98.7" class="ours"><span>Tamil–English, ours</span><i></i><b>98.7%</b></li>
+      </ul>
+    </figure>
+    <div class="finds">
+      <div><h3>Smaller and sooner</h3><p>Our models are 9 to 34 times smaller than the baseline. The first audio arrives 0.65 seconds earlier in Hindi–English and 1.2 seconds earlier in Tamil–English.</p></div>
+      <div><h3>Where the gain comes from</h3><p>In Tamil, the tagger and the steps that depend on it add 21 points. In Hindi they do not help on these 50 replies, which our base reader already handles. They pay off on harder text: 598 of 756 facts right instead of 501, on the development set we built the rules with.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band split start" aria-labelledby="data">
+  <div class="stack">
+    <h2 id="data">Data: 60 hours from a mostly unlabelled pool</h2>
+    <p>Bhojpuri has little labelled speech. The Vaani collection holds 490 hours of it, but only 27 have human transcripts. We fine-tuned a recogniser in two ways and decoded every clip twice with each, which gives four transcripts. A calibrated score, driven mostly by how well the four agree, ranks the clips, and we keep the best.</p>
+    <p>When all four agree, the word error falls from 25.4% to 13.4%. The real test is a voice: trained the same way on each list, it makes 1.1 points less character error in cross-lingual sentences with ours (95% interval 0.2 to 2.1).</p>
+  </div>
+  <figure class="chart">
+    <figcaption>Bhojpuri training speech, hours</figcaption>
+    <p>Rule-based baseline, <b>24 h</b></p>
+    <div class="whole" aria-hidden="true" style="width:40.4%;margin:6px 0 24px"><i style="--v:1;--c:#2a4d8c"></i></div>
+    <p>Our list, <b>60 h</b></p>
+    <div class="whole" aria-hidden="true" style="margin-top:6px"><i style="--v:16.6;--c:#2a4d8c"></i><i style="--v:43.4;--c:#8fabd9"></i></div>
+    <ul class="parts-key">
+      <li><i style="--c:#2a4d8c"></i><b>16.6</b><span>human transcripts that pass every check</span></li>
+      <li><i style="--c:#8fabd9"></i><b>43.4</b><span>machine transcripts with the highest scores</span></li>
+    </ul>
+    <p class="note">About a quarter of the baseline list fails our checks, mostly because it is Hindi or too noisy.</p>
+  </figure>
+</section>
+
+<section class="band scree split start" aria-labelledby="voice">
+  <figure class="chart">
+    <figcaption>Character error after each training stage <span>Average over four languages, 585 sentences from unseen speakers, %.</span></figcaption>
+    <ol class="cols">
+      <li class="dim" style="--v:98"><b>70.6</b><i></i></li>
+      <li style="--v:22.5"><b>16.2</b><i></i></li>
+      <li style="--v:17.9"><b>12.9</b><i></i></li>
+      <li style="--v:15.8"><b>11.4</b><i></i></li>
+    </ol>
+    <ol class="ticks"><li>released model</li><li>fine-tuned</li><li>rewarded</li><li>rewarded for Tamil</li></ol>
+    <p class="note">For scale, the original human recordings of the same sentences score 21.3% with the same recogniser.</p>
+  </figure>
+  <div class="stack">
+    <h2 id="voice">Voice: one speaker, four languages</h2>
+    <p>CosyVoice 3 copies a voice from a short clip, but of our four languages the released model could only speak English. Fine-tuning taught it the other three.</p>
+    <p>Then came reinforcement learning with GRPO. The model says a sentence several ways and is rewarded when the right words come through so clearly that a similar-sounding word is ruled out. The recogniser that measures the final score never takes part in the reward.</p>
+    <p>The final voice scores 3.5% in English, 11.3% in Hindi, 15.2% in Bhojpuri and 15.8% in Tamil, and still sounds like the speaker, with a similarity of 0.95 to 0.96. Clips can also carry a hidden watermark that says which model made them.</p>
+  </div>
+</section>
+
+<section class="band split start" aria-labelledby="judge">
+  <div class="stack">
+    <h2 id="judge">Judge: a listener that gives reasons</h2>
+    <p>The last part scores pronunciation, naturalness and speaker similarity, and explains each score. For pronunciation it asks whether every word fits the audio better than the same word with one sound changed.</p>
+    <p>In one sentence the judge is least sure about <span lang="hi">आँगन</span> (“courtyard”), because the recording comes close to <span lang="hi">आगन</span>, the same word without its nasal sound.</p>
+  </div>
+  <div class="scroll" tabindex="0" role="group" aria-label="Judge results table">
+    <table>
+      <caption>Our judge against public models <span>Pronunciation and cloned voices: recordings of two native speakers with matching synthetic speech. Naturalness: the MANGO listening test.</span></caption>
+      <thead><tr><th scope="col">Measure</th><th scope="col">Baseline</th><th scope="col">Ours</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Right or wrong pronunciation, Hindi (AUROC)</th><td>0.55</td><td><b>0.85</b></td></tr>
+        <tr><th scope="row">Right or wrong pronunciation, Tamil (AUROC)</th><td>0.59</td><td><b>0.80</b></td></tr>
+        <tr><th scope="row">Agreement with listeners on naturalness, Hindi (rank correlation)</th><td>0.07</td><td><b>0.30</b></td></tr>
+        <tr><th scope="row">Agreement with listeners on naturalness, Tamil (rank correlation)</th><td>0.33</td><td><b>0.54</b></td></tr>
+        <tr><th scope="row">Cloned voice ranked above a different one, Hindi</th><td>95%</td><td><b>100%</b></td></tr>
+        <tr><th scope="row">Cloned voice ranked above a different one, Tamil</th><td>93%</td><td><b>100%</b></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="band scree" aria-labelledby="open">
+  <h2 id="open">What didn’t work, and what is still open</h2>
+  <div class="finds two gap">
+    <div><h3>A larger voice model broke when touched</h3><p>Maya 2 has five times the parameters and reached 14.0% untouched. Every attempt to adapt it made it worse, and 4-bit weights added 8.6 points. CosyVoice 3 did not change under the same compression.</p></div>
+    <div><h3>Self-training taught nothing new</h3><p>Retraining the recogniser on its own transcripts cut the word error by only half a point and made it repeat its own labels, so we dropped it.</p></div>
+    <div><h3>Some formats still slip</h3><p>“1 1/2” comes out as “one, one by two”. A date written month first can be read day first, and unusual IDs are sometimes read as something else.</p></div>
+    <div><h3>Listeners have the last word</h3><p>These are our own measurements, separate from the organisers’ listening tests. When a speech recogniser listens to the finished audio, our lead in reading is clear with one test speaker and too small to call with another.</p></div>
+  </div>
+  <p class="note gap">All four parts together used at least 97 GPU-hours on an NVIDIA B200 and 94 on RTX A5000 cards, failed runs included.</p>
+</section>
+
+<section class="band next">
+  <p class="meta">Next project</p>
+  <a href="language-diarization.html">Finding the moment a conversation changes language</a>
+</section>
+
+</main>
+
+<footer class="band foot" id="contact">
+  <h2>Get in touch</h2>
+  <a class="mail" href="mailto:mohitairy1447@gmail.com">mohitairy1447@gmail.com</a>
+  <ul class="links">
+    <li><a href="https://github.com/MohitAiry">GitHub</a></li>
+    <li><a href="https://www.linkedin.com/in/mohit-airy-818063252/">LinkedIn</a></li>
+  </ul>
+</footer>
+</body>
+</html>
