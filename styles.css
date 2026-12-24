@@ -120,6 +120,7 @@ h1 [lang="hi"] { display: block; color: var(--burans); font-size: 0.86em; line-h
 .heard { height: 46px; }
 .said span, .heard span { position: absolute; left: calc(var(--s) / var(--len) * 100%); white-space: nowrap; }
 .said span { top: 11px; padding-left: 3px; font-size: 1.24rem; line-height: 1.5; font-weight: 600; color: var(--ice); }
+.said .en { font-stretch: 87%; }
 .said .hi { color: var(--burans); }
 .heard span { top: 4px; height: 28px; width: calc(var(--d) / var(--len) * 100% - 2px); padding: 0 8px; overflow: hidden; background: #bcd3f5; color: #12264b; font-size: 0.9rem; line-height: 29px; font-weight: 620; border-radius: 2px; }
 .heard .hi { background: #f0578b; color: #29020f; }
@@ -127,9 +128,27 @@ h1 [lang="hi"] { display: block; color: var(--burans); font-size: 0.86em; line-h
 .key.a { top: var(--rise); height: 50px; line-height: 52px; }
 .key.b { top: calc(var(--rise) + 50px); height: 46px; line-height: 37px; }
 .ridge figcaption { background: var(--sky-deep); padding: 8px var(--gutter) 30px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 40px; align-items: flex-start; color: #d5e0f3; font-size: 1rem; line-height: 1.5; }
-.ridge figcaption p { max-width: 88ch; }
+.ridge figcaption p { flex: 1 1 34ch; max-width: 88ch; }
+.controls { display: flex; gap: 12px; }
+[hidden] { display: none !important; }
+
+/* While the recording plays: a line at the current moment, the word being said, the model's answer to it */
+.view { position: relative; }
+.line { position: absolute; left: -1px; top: 0; bottom: 0; z-index: 2; width: 3px; background: #fff; box-shadow: 0 0 0 1.5px var(--sky-deep); pointer-events: none; display: none; }
+.playing .line { display: block; }
+.said .on { text-decoration: underline 3px; text-underline-offset: 0.3em; }
+.said .on[class] { color: #fff; }
+.playing .heard span:not(.on) { opacity: 0.45; }
+
+/* The mountains rise once, in the order they were spoken */
+@media (prefers-reduced-motion: no-preference) {
+  .range path { transform-origin: 0 160px; animation: rise 0.9s cubic-bezier(0.2, 0.9, 0.3, 1) calc(var(--d) * 90ms + 0.15s) backwards; }
+  @keyframes rise { from { transform: scaleY(0); } }
+}
 button { font: inherit; font-weight: 600; color: #fff; background: none; border: 1.5px solid #8ea9d6; border-radius: 4px; min-height: 44px; min-width: 96px; padding: 0 18px; cursor: pointer; }
 button:hover { border-color: #fff; }
+.listen { background: #fff; border-color: #fff; color: var(--sky-deep); }
+.listen:hover { background: var(--ice); }
 
 /* The same ridge standing still, with the model's probabilities */
 .still { background: var(--sky); color: #fff; padding: 0 var(--gutter); }
@@ -138,6 +157,7 @@ button:hover { border-color: #fff; }
 .still .said, .still .heard { background: none; }
 .still .said { height: 58px; border-top: 2px solid #fff; }
 .still .said span { font-size: 1rem; top: 14px; }
+.still .said .en { font-stretch: 80%; }
 .still .heard { height: 32px; }
 .still .heard span { top: 0; }
 .still .belief { height: 112px; background: var(--sky-deep); }
@@ -146,6 +166,14 @@ button:hover { border-color: #fff; }
 .still .hi[lang] { color: #ffb3ca; }   /* lighter pink: small text on the mid blue needs it */
 .still figcaption .hi { font-size: 1.1em; white-space: nowrap; }
 .still figcaption { padding: 24px 0 clamp(48px, 6vw, 84px); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px clamp(32px, 5vw, 80px); }
+
+.price { display: grid; grid-template-columns: auto minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px clamp(24px, 4vw, 56px); align-items: center; margin-top: 26px; padding: 18px 0; border-block: 1px solid #6785ba; }
+.price label { font-weight: 600; }
+.price output { display: inline-block; min-width: 2.2ch; font-weight: 760; }
+.price input { display: block; width: 100%; height: 32px; margin: 2px 0 0; accent-color: #fff; cursor: pointer; }
+.ends { display: flex; justify-content: space-between; gap: 20px; max-width: none; font-size: 0.95rem; line-height: 1.3; color: #d5e0f3; }
+.ends span:last-child { text-align: right; }
+.verdict { min-height: 4.6em; line-height: 1.5; }
 
 /* Two-column sections */
 .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px clamp(40px, 6vw, 96px); align-items: center; }
@@ -181,6 +209,11 @@ button:hover { border-color: #fff; }
 .parts-key li { display: grid; grid-template-columns: 14px 3.2em minmax(0, 1fr); gap: 0 10px; }
 .parts-key i { width: 14px; height: 14px; margin-top: 0.3em; border-radius: 3px; background: var(--c); }
 .parts-key b { font-weight: 660; }
+
+/* Charts draw themselves when they scroll into view: other systems first, ours after */
+.draw i { clip-path: inset(0 0 0 0); transition: clip-path 0.8s cubic-bezier(0.3, 0.8, 0.3, 1) calc(var(--n) * 0.18s); }
+.draw.wait i { clip-path: inset(0 100% 0 0); }
+.cols.wait i { clip-path: inset(100% 0 0 0); }
 
 /* Text read aloud */
 .reading { display: grid; gap: 26px; }
@@ -260,6 +293,10 @@ tbody th { font-weight: 430; }
 .foot .links { margin-top: 20px; }
 .foot .note { color: #cfdcf2; margin-top: 40px; }
 
+@media (min-width: 2900px) {
+  .ridge { --pps: 240; }   /* one pass has to be wider than the window */
+}
+
 @media (max-width: 1000px) {
   .parts, .four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .flow:not(.four) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -276,6 +313,8 @@ tbody th { font-weight: 430; }
   .said span { font-size: 1.08rem; top: 13px; }
   .split, .life, .two, .pairs, .still figcaption { grid-template-columns: minmax(0, 1fr); }
   .group, .group a { grid-template-columns: minmax(0, 1fr); }
+  .price { grid-template-columns: minmax(0, 1fr); }
+  .price button { justify-self: start; }
   .facts { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   .facts dd + dt { margin-top: 16px; }
   th, td { padding-left: 12px; }
@@ -295,4 +334,5 @@ tbody th { font-weight: 430; }
 @media print {
   .ridge, .still, .nav, button { display: none; }
   .hero, .night, .foot, .lead { background: none; color: #000; }
+  .draw.wait i { clip-path: none; }
 }
