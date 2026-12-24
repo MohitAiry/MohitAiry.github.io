@@ -82,7 +82,38 @@
   </ol>
 </section>
 
-<section class="band scree" aria-labelledby="results">
+<section class="band scree" aria-labelledby="after">
+  <div class="stack">
+    <h2 id="after">After Whisper: from scores to labels</h2>
+    <p>Whisper and the linear layer only give scores: how likely each of ten languages, or silence, is in every 40 milliseconds. Take the top score each time and the answer flickers. Five steps turn the scores into a clean answer. They have nothing to train, only two settings to choose.</p>
+  </div>
+  <dl class="facts">
+    <dt>1. Join the windows</dt><dd>Whisper hears 30 seconds at a time. I move it along in steps of 25 seconds and keep the middle of each window, because sound at the edges has less context. Averaging neighbouring frames in pairs leaves 25 a second.</dd>
+    <dt>2. Average five layers</dt><dd>Five copies of the layer score every moment and their probabilities are averaged, so one copy’s odd guess counts for less.</dd>
+    <dt>3. Drop unlikely languages</dt><dd>A conversation rarely uses all ten languages. I count how often each one has the top score, and any that wins less than a tenth of the speech is ruled out for the whole recording.</dd>
+    <dt>4. Charge for every switch</dt><dd>The Viterbi algorithm finds the sequence of labels with the best total: all the scores added up, minus a fixed price for each change. It weighs the whole recording together, so what comes later can settle an unclear moment.</dd>
+    <dt>5. Write the stretches</dt><dd>Neighbouring moments with the same label become one stretch with a start, a length and a language. Silence is left out.</dd>
+  </dl>
+  <div class="split start gap">
+    <figure class="chart">
+      <figcaption>What steps 3 and 4 do to the error <span>Eight family recordings, mean of five single layers. Lower is better.</span></figcaption>
+      <ul class="bars">
+        <li style="--v:100"><span>Top score at every moment</span><i></i><b>26.3%</b></li>
+        <li style="--v:70.8"><span>Unlikely languages dropped</span><i></i><b>18.6%</b></li>
+        <li style="--v:41.8"><span>A price per switch</span><i></i><b>11.0%</b></li>
+        <li style="--v:33.6" class="ours"><span>Both</span><i></i><b>8.8%</b></li>
+      </ul>
+      <p class="note">I chose the two settings on these recordings, so this shows what the steps do, not how the system scores on new speech. Those results are in the next section.</p>
+    </figure>
+    <div class="stack">
+      <h3>What a price of 32 means</h3>
+      <p>Say the layer is 90% sure of English and gives Hindi the other 10%. Each 40 milliseconds then adds about 2.2 units of evidence for English. An English phrase inside Hindi pays the price twice, once going in and once coming out.</p>
+      <p>At a price of 4, that phrase has paid its way after 0.16 seconds. At 32 it needs about 1.2 seconds. The high price suits conversations where people hold a language for a whole turn. The cost is that single borrowed words disappear, and short switches are where most of the remaining language mistakes are.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="results">
   <div class="split start">
     <div class="stack">
       <h2 id="results">Small beats large</h2>
@@ -116,7 +147,7 @@
   </div>
 </section>
 
-<section class="band" aria-labelledby="learned">
+<section class="band scree" aria-labelledby="learned">
   <h2 id="learned">What I learned</h2>
   <div class="finds two gap">
     <div><h3>More context made it worse</h3><p>The recurrent network can connect one moment to the next, so it should have an advantage. But my training audio was mostly spliced from single-language clips, and the network could learn the joins, which real speech doesn’t have. A layer that scores each moment on its own has far less room to do that.</p></div>
